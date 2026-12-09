@@ -29,7 +29,7 @@ $env:PYTHONPATH="."
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-访问 http://127.0.0.1:5173
+访问 http://127.0.0.1:5173（Vite 已配置监听 0.0.0.0，`localhost` 与 `127.0.0.1` 均可访问）
 
 默认账号：
 
