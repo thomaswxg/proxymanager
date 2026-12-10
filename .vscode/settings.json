@@ -1,0 +1,19 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
+  "python.terminal.activateEnvironment": true,
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": ["backend/tests"],
+  "editor.formatOnSave": true,
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "frontend/node_modules": true,
+    "backend/.venv": true,
+    "backend/.venv313": true
+  },
+  "search.exclude": {
+    "frontend/dist": true,
+    "backend/.venv": true,
+    "backend/.venv313": true
+  }
+}
