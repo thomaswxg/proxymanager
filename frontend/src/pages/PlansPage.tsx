@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Button, Card, Form, Input, InputNumber, Modal, Space, Table, Tag, message } from 'antd'
-import { PlusOutlined, ReloadOutlined } from '@ant-design/icons'
+import { Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tag, message } from 'antd'
+import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined, UserAddOutlined } from '@ant-design/icons'
 import { api, errorMessage } from '../api/client'
 import type { Plan } from '../types'
 
@@ -23,14 +23,52 @@ export function PlansPage() {
   }
   useEffect(() => { void load() }, [])
 
+  const [editing, setEditing] = useState<Plan | null>(null)
+  const [grantOpen, setGrantOpen] = useState(false)
+  const [grantForm] = Form.useForm()
+
+  const remove = async (record: Plan) => {
+    try {
+      await api.delete(`/plans/${record.id}`)
+      message.success('套餐已删除')
+      void load()
+    } catch (err) {
+      message.error(errorMessage(err))
+    }
+  }
+
+  const startEdit = (record: Plan) => {
+    setEditing(record)
+    setOpen(true)
+    form.setFieldsValue({ ...record, description: record.description ?? '' })
+  }
+
   const submit = async () => {
     const values = await form.validateFields()
     try {
-      await api.post('/plans', values)
-      message.success('套餐已创建')
+      if (editing) {
+        await api.patch(`/plans/${editing.id}`, values)
+        message.success('套餐已更新（生成新版本快照）')
+      } else {
+        await api.post('/plans', values)
+        message.success('套餐已创建')
+      }
       setOpen(false)
+      setEditing(null)
       form.resetFields()
       void load()
+    } catch (err) {
+      message.error(errorMessage(err))
+    }
+  }
+
+  const grant = async () => {
+    const values = await grantForm.validateFields()
+    try {
+      await api.post('/subscriptions/grant', { ...values, plan_id: editing!.id })
+      message.success('订阅已授予')
+      setGrantOpen(false)
+      grantForm.resetFields()
     } catch (err) {
       message.error(errorMessage(err))
     }
@@ -45,7 +83,7 @@ export function PlansPage() {
         </div>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={() => void load()}>刷新</Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>新建套餐</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => { setEditing(null); setOpen(true); form.resetFields() }}>新建套餐</Button>
         </Space>
       </div>
       <Card className="stat-card">
@@ -58,10 +96,20 @@ export function PlansPage() {
             { title: '流量', dataIndex: 'traffic_limit_bytes', render: (v) => v ? `${(v / 1024 / 1024 / 1024).toFixed(1)} GB` : '不限' },
             { title: '速率', dataIndex: 'speed_limit_mbps', render: (v) => v ? `${v} Mbps` : '-' },
             { title: '状态', dataIndex: 'status', render: (v) => <Tag color={v === 'active' ? 'success' : 'default'}>{v}</Tag> },
+            {
+              title: '操作', width: 230,
+              render: (_, r: Plan) => (
+                <Space>
+                  <Button size="small" icon={<EditOutlined />} onClick={() => startEdit(r)}>编辑</Button>
+                  <Popconfirm title="确定删除该套餐？" onConfirm={() => void remove(r)}><Button size="small" danger icon={<DeleteOutlined />}>删除</Button></Popconfirm>
+                  <Button size="small" icon={<UserAddOutlined />} onClick={() => { setEditing(r); setGrantOpen(true) }}>授权</Button>
+                </Space>
+              ),
+            },
           ]}
         />
       </Card>
-      <Modal title="新建套餐" open={open} onCancel={() => setOpen(false)} onOk={() => void submit()} width={560}>
+      <Modal title={editing ? '编辑套餐' : '新建套餐'} open={open} onCancel={() => setOpen(false)} onOk={() => void submit()} width={560}>
         <Form form={form} layout="vertical" initialValues={{ duration_days: 30, amount_minor: 1000, currency: 'CNY', status: 'active' }}>
           <Form.Item name="name" label="名称" rules={[{ required: true }]}><Input /></Form.Item>
           <Form.Item name="description" label="描述"><Input /></Form.Item>
@@ -76,6 +124,20 @@ export function PlansPage() {
           <Form.Item name="currency" label="币种"><Input /></Form.Item>
         </Form>
       </Modal>
+      <Modal title="授权用户订阅" open={grantOpen} onCancel={() => setGrantOpen(false)} onOk={() => void grant()} okText="授予">
+        <Form form={grantForm} layout="vertical">
+          <Form.Item name="user_id" label="用户 ID" rules={[{ required: true }]}><Input placeholder="在用户管理页复制用户 ID" /></Form.Item>
+          <Form.Item name="node_ids" label="节点范围（留空为全部）"><Select mode="tags" open={false} /></Form.Item>
+          <Form.Item name="group_ids" label="分组（留空为全部）"><Select mode="tags" open={false} /></Form.Item>
+        </Form>
+      </Modal>
     </div>
   )
 }
+
+
+
+
+
+
+

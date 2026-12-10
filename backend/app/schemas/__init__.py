@@ -30,6 +30,21 @@ class UserRead(ORMModel):
     roles: list[str] = []
 
 
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=200)
+    display_name: str = ""
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetConfirm(BaseModel):
+    token: str
+    new_password: str = Field(min_length=8, max_length=200)
+
+
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=200)
@@ -274,3 +289,4 @@ class PaymentCallback(BaseModel):
 
 
 TokenResponse.model_rebuild()
+

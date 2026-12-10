@@ -29,6 +29,8 @@ class User(Base, TimestampMixin):
     display_name: Mapped[str] = mapped_column(String(120), default="")
     status: Mapped[str] = mapped_column(String(20), default="active", index=True)  # active/frozen/disabled
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reset_token_ciphertext: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    reset_token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     roles: Mapped[list["Role"]] = relationship(secondary=user_roles, lazy="selectin")
     subscriptions: Mapped[list["UserSubscription"]] = relationship(back_populates="user", lazy="selectin")
@@ -50,3 +52,4 @@ class Permission(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     code: Mapped[str] = mapped_column(String(100), unique=True, index=True)
     description: Mapped[str] = mapped_column(String(255), default="")
+

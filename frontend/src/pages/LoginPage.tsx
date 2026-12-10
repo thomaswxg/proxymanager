@@ -40,7 +40,7 @@ export function LoginPage() {
             </Typography.Paragraph>
           </div>
           <div>
-            <div className="hero-badge"><ThunderboltOutlined /> 五阶段完整实施基线</div>
+            <div className="hero-badge"><ThunderboltOutlined /> 订阅导入 · 节点统一 · 配置转换</div>
             <div style={{ marginTop: 14, color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>
               SSRF 防护 · 凭据加密 · RBAC · 幂等支付回调
             </div>
@@ -54,20 +54,29 @@ export function LoginPage() {
               <Typography.Text type="secondary">代理订阅与节点管理平台</Typography.Text>
             </div>
           </div>
-          <Form layout="vertical" onFinish={onFinish} initialValues={{ email: 'admin@proxymanager.com', password: 'Admin@123456' }}>
+          <Form layout="vertical" onFinish={onFinish} initialValues={{}}>
             <Form.Item name="email" label="邮箱" rules={[{ required: true, type: 'email' }]}>
-              <Input prefix={<MailOutlined />} size="large" placeholder="admin@proxymanager.com" />
+              <Input prefix={<MailOutlined />} size="large" placeholder="you@example.com" />
             </Form.Item>
             <Form.Item name="password" label="密码" rules={[{ required: true, min: 6 }]}>
               <Input.Password prefix={<LockOutlined />} size="large" placeholder="请输入密码" />
             </Form.Item>
             <Button type="primary" htmlType="submit" size="large" block loading={loading}>登录</Button>
+          <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+            <a onClick={() => navigate('/register')}>注册新账号</a>
+            <a onClick={() => navigate('/forgot-password')}>忘记密码？</a>
+          </div>
           </Form>
           <div style={{ marginTop: 16, fontSize: 12, color: '#8c8c8c' }}>
-            默认管理员：admin@proxymanager.com / Admin@123456（请在生产环境立即修改）
+            首次使用请注册账号；忘记密码可通过注册邮箱重置
           </div>
         </Card>
       </div>
     </div>
   )
 }
+
+
+
+
+

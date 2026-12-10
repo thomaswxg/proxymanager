@@ -3,6 +3,8 @@ import { Spin } from 'antd'
 import { useAuth } from '../stores/auth'
 import { AppLayout } from '../layouts/AppLayout'
 import { LoginPage } from '../pages/LoginPage'
+import { RegisterPage } from '../pages/RegisterPage'
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage'
 import { DashboardPage } from '../pages/DashboardPage'
 import { SourcesPage } from '../pages/SourcesPage'
 import { NodesPage } from '../pages/NodesPage'
@@ -30,6 +32,8 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route element={<Protected><AppLayout /></Protected>}>
         <Route index element={<AdminOnly><DashboardPage /></AdminOnly>} />
         <Route path="sources" element={<AdminOnly><SourcesPage /></AdminOnly>} />
@@ -48,3 +52,4 @@ export function AppRoutes() {
     </Routes>
   )
 }
+

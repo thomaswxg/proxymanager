@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Button, Card, Drawer, Form, Input, InputNumber, Modal, Select, Space, Switch, Table, Tag, Tooltip, message } from 'antd'
-import { PlusOutlined, ReloadOutlined, HistoryOutlined } from '@ant-design/icons'
+import { Button, Card, Drawer, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Switch, Table, Tag, Tooltip, message } from 'antd'
+import { DeleteOutlined, HistoryOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import { api, errorMessage } from '../api/client'
 import { pollJob } from '../components/hooks'
 import type { RefreshRun, Source } from '../types'
@@ -106,6 +106,7 @@ export function SourcesPage() {
                 <Space>
                   <Button size="small" icon={<ReloadOutlined />} onClick={() => void refresh(r)}>刷新</Button>
                   <Button size="small" icon={<HistoryOutlined />} onClick={() => void showRuns(r)}>历史</Button>
+                  <Popconfirm title="确定删除该订阅源？" onConfirm={async () => { try { await api.delete(`/sources/${r.id}`); message.success('已删除'); void load() } catch (err) { message.error(errorMessage(err)) }}}><Button size="small" danger icon={<DeleteOutlined />}>删除</Button></Popconfirm>
                 </Space>
               ),
             },
@@ -148,3 +149,5 @@ export function SourcesPage() {
     </div>
   )
 }
+
+
