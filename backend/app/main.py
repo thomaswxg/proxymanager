@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
-from app.api.v1 import auth, billing, conversions, dashboard, nodes, panels, plans_extra, users
+from app.api.v1 import admin_settings, auth, billing, conversions, dashboard, nodes, panels, plans_extra, users
 from app.api.v1.billing import portal_router
 from app.core.config import settings
 from app.core.errors import AppError, app_error_handler
@@ -67,7 +67,7 @@ def health():
     return {"status": "ok", "service": "proxymanager-api", "environment": settings.environment}
 
 
-for router in (auth.router, nodes.router, panels.router, billing.router, conversions.router, users.router, plans_extra.router, dashboard.router):
+for router in (auth.router, admin_settings.router, nodes.router, panels.router, billing.router, conversions.router, users.router, plans_extra.router, dashboard.router):
     app.include_router(router, prefix=settings.api_prefix)
 app.include_router(portal_router, prefix=settings.api_prefix)
 
@@ -94,3 +94,4 @@ if STATIC_DIR.is_dir():
         if index.is_file():
             return FileResponse(index)
         raise HTTPException(status_code=404, detail="Not Found")
+
