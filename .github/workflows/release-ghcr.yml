@@ -1,4 +1,4 @@
-name: Release Docker images to GHCR
+name: Release Docker image to GHCR
 
 on:
   push:
@@ -15,26 +15,13 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
+  IMAGE_NAME: proxymanager
 
 jobs:
   build-and-push:
-    name: ${{ matrix.image }}
+    name: Build and push combined image
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - image: api
-            context: ./backend
-            file: ./backend/Dockerfile
-            title: ProxyManager API
-            description: ProxyManager backend API (FastAPI + SQLAlchemy)
-          - image: web
-            context: ./frontend
-            file: ./frontend/Dockerfile
-            title: ProxyManager Web
-            description: ProxyManager frontend (React + Nginx)
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,7 +47,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ steps.vars.outputs.owner }}/proxymanager-${{ matrix.image }}
+          images: ${{ env.REGISTRY }}/${{ steps.vars.outputs.owner }}/${{ env.IMAGE_NAME }}
           tags: |
             type=ref,event=tag
             type=semver,pattern={{version}}
@@ -68,8 +55,8 @@ jobs:
             type=semver,pattern={{major}},enable=${{ !contains(github.ref_name, '-') }}
             type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
           labels: |
-            org.opencontainers.image.title=${{ matrix.title }}
-            org.opencontainers.image.description=${{ matrix.description }}
+            org.opencontainers.image.title=ProxyManager
+            org.opencontainers.image.description=ProxyManager full stack (FastAPI backend + React SPA in one image)
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ github.ref_name }}
@@ -77,23 +64,23 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
-          context: ${{ matrix.context }}
-          file: ${{ matrix.file }}
+          context: .
+          file: ./Dockerfile
           push: true
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=${{ matrix.image }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+          cache-from: type=gha,scope=combined
+          cache-to: type=gha,mode=max,scope=combined
           provenance: true
           sbom: true
 
       - name: Write job summary
         run: |
           {
-            echo "### Published proxymanager-${{ matrix.image }} for ${{ github.ref_name }}"
+            echo "### Published proxymanager:${{ github.ref_name }}"
             echo ""
             echo "| Image | Tags |"
             echo "| --- | --- |"
-            echo "| proxymanager-${{ matrix.image }} | $(echo "${{ steps.meta.outputs.tags }}" | tr '\n' ' ') |"
+            echo "| proxymanager | $(echo "${{ steps.meta.outputs.tags }}" | tr '\n' ' ') |"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import os
+from pathlib import Path
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from app.api.v1 import auth, billing, conversions, dashboard, nodes, panels, plans_extra, users
 from app.api.v1.billing import portal_router
@@ -70,3 +72,25 @@ for router in (auth.router, nodes.router, panels.router, billing.router, convers
 app.include_router(portal_router, prefix=settings.api_prefix)
 
 
+
+
+
+
+STATIC_DIR = Path(os.getenv("FRONTEND_DIST_DIR", Path(__file__).resolve().parents[1] / "static"))
+
+if STATIC_DIR.is_dir():
+    _static_root = STATIC_DIR.resolve()
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str):
+        if full_path == "api" or full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        candidate = (_static_root / full_path).resolve() if full_path else _static_root / "index.html"
+        if candidate != _static_root and _static_root not in candidate.parents:
+            raise HTTPException(status_code=404, detail="Not Found")
+        if candidate.is_file():
+            return FileResponse(candidate)
+        index = _static_root / "index.html"
+        if index.is_file():
+            return FileResponse(index)
+        raise HTTPException(status_code=404, detail="Not Found")
